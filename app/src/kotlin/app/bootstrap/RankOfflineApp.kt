@@ -49,10 +49,10 @@ fun RankOfflineApp(viewModel: RankOfflineViewModel) {
     var tab by rememberSaveable { mutableStateOf<AppTab?>(null) }
     val activeTab = tab ?: settings.lastTab
     val activePackId = (scope as? ViewingScope.Pack)?.packId
-    val visibleSearchState = when (val selected = scope) {
+    val visibleSearchState = (when (val selected = scope) {
         ViewingScope.All -> allSearchState
         is ViewingScope.Pack -> searchByPack[selected.packId] ?: SearchUiState()
-    }
+    }).withIdSearchEnabled(settings.findById)
     val visibleRankingState = (when (val selected = scope) {
         ViewingScope.All -> allRankingState
         is ViewingScope.Pack -> rankingByPack[selected.packId] ?: RankingUiState()
@@ -106,7 +106,8 @@ fun RankOfflineApp(viewModel: RankOfflineViewModel) {
         if (exactSearchPage != null) previousSearchPage = exactSearchPage
         if (exactRankingPage != null) previousRankingPage = exactRankingPage
     }
-    val visibleSearchItems = visibleSearchPage.visibleItemsFor(scope, visibleSearchState.query)
+    val visibleSearchItems = visibleSearchPage.visibleItemsFor(
+        scope, visibleSearchState.query, visibleSearchState.findById)
     val visibleRankingItems = visibleRankingPage.result.visibleItemsFor(scope)
     val activeManifest = activePackId?.let { id -> readyManifests.firstOrNull { it.packId == id } }
     val allSelected = scope == ViewingScope.All

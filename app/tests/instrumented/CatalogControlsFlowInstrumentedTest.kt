@@ -98,6 +98,18 @@ class CatalogControlsFlowInstrumentedTest {
                 }
                 search(listOf("alpha", "beta", "gamma"))
                 ranking(listOf("alpha", "beta", "gamma"))
+                val initialSearch = controller.cachedSearchPage(manifest.packId)
+                settings.updateFindById(true)
+                assertEquals(initialSearch, controller.cachedSearchPage(manifest.packId))
+                controller.searchQuery("alpha")
+                val idSearch = SearchUiState(query = "alpha", findById = true)
+                withTimeout(8_000) { controller.searchPageState.first { page ->
+                    page.matchesRequest(scope, idSearch, emptySet()) && !page.loadingInitial &&
+                        page.items.map { it.id } == listOf("alpha")
+                } }
+                settings.updateFindById(false)
+                controller.searchQuery("")
+                search(listOf("alpha", "beta", "gamma"))
                 val drama = CatalogFilters(mapOf("genre" to CatalogFilterValue.Choices(setOf("drama"))))
                 controller.searchFilters(drama)
                 search(listOf("alpha", "gamma"))

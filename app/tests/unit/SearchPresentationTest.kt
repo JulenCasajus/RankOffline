@@ -46,15 +46,34 @@ class SearchPresentationTest {
         val off = CatalogQueries.catalog(manifest, SearchUiState(query = "mal:63824"), true, 200).sql
         val on = CatalogQueries.catalog(manifest,
             SearchUiState(query = "mal:63824", findById = true), true, 200).sql
-        assertFalse(off.contains("i.id = ? COLLATE NOCASE"))
+        assertFalse(off.contains("i.id LIKE ?"))
         assertFalse(off.contains("g.id = ? COLLATE NOCASE"))
         assertTrue(on.contains("i.title LIKE ?"))
         assertTrue(on.contains("FROM media_alias a"))
         assertTrue(on.contains("g.display_title LIKE ?"))
         assertTrue(on.contains("FROM media_group_alias a"))
-        assertTrue(on.contains("i.id = ? COLLATE NOCASE"))
+        assertTrue(on.contains("i.id LIKE ? ESCAPE '\\' COLLATE NOCASE"))
         assertTrue(on.contains("g.id = ? COLLATE NOCASE"))
-        assertTrue(on.contains("OR i.id = ? COLLATE NOCASE)"))
+        assertTrue(on.contains("OR i.id LIKE ? ESCAPE '\\' COLLATE NOCASE)"))
+    }
+
+    @Test fun idActsAsTemporaryAliasAndDoesNotReloadAnEmptySearch() {
+        val scope = ViewingScope.Pack(PackId(1))
+        val id = "mal:63824"
+        val item = MediaListEntry.Item(MediaItem(PackId(1), id, "Shingeki no Kyojin",
+            searchDisplayTitle = id))
+        val enabled = SearchUiState(query = id).withIdSearchEnabled(true)
+        val page = SearchPageState(scope, listOf(item), loadingInitial = false,
+            query = id, queryState = enabled, mergedPacks = emptySet())
+        assertTrue(page.matchesRequest(scope, enabled, emptySet()))
+        assertEquals(id, page.visibleItemsFor(scope, id, true).single().title)
+        assertEquals(id, page.visibleItemsFor(scope, "mal:638", true).single().title)
+        assertEquals("Shingeki no Kyojin", page.visibleItemsFor(scope, id, false).single().title)
+        assertEquals("Shingeki no Kyojin", item.value.title)
+        assertTrue(item.value.aliases.isEmpty())
+        assertEquals(SearchUiState(), SearchUiState().withIdSearchEnabled(true))
+        assertEquals(enabled, SearchUiState(query = id).withIdSearchEnabled(true))
+        assertEquals(SearchUiState(query = id), SearchUiState(query = id).withIdSearchEnabled(false))
     }
 
     @Test fun groupAliasIsVisibleOnlyDuringMatchingSearch() {

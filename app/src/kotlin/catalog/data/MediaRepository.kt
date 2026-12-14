@@ -38,7 +38,7 @@ class MediaRepository(
     ): List<MediaListEntry> = withContext(Dispatchers.IO) {
         val normalized = state.forManifest(manifest)
         val rows = items.visibleEntries(CatalogQueries.catalog(manifest, normalized, mergeEnabled, limit, offset))
-        materialize(manifest.packId, rows, normalized.query)
+        materialize(manifest.packId, rows, normalized.query, normalized.findById)
     }
 
     suspend fun ranking(
@@ -105,7 +105,7 @@ class MediaRepository(
     ): AllRankingPage = readAllRankingPage(manifests, state, mergeByPack, limit, cursor, this)
 
     private suspend fun materialize(
-        packId: PackId, rows: List<CatalogEntryIdRow>, query: String = ""
+        packId: PackId, rows: List<CatalogEntryIdRow>, query: String = "", findById: Boolean = false
     ): List<MediaListEntry> {
         if (rows.isEmpty()) return emptyList()
         require(rows.all { it.packId == packId.value }) { "Mixed packs in a catalog result" }
@@ -152,7 +152,8 @@ class MediaRepository(
                         categoryScore = row.categoryScore,
                         attributes = attrs[row.id].orEmpty(), aliases = aliases[row.id].orEmpty()
                     )
-                    val preferred = bestMatchingAliasTitle(result.title, result.aliases.map { it.title }, query)
+                    val preferred = bestMatchingSearchTitle(result.title,
+                        result.aliases.map { it.title }, result.id, query, findById)
                     MediaListEntry.Item(result.copy(
                         preferredCoverGroupId = coverGroups[row.id], searchDisplayTitle = preferred
                     ))
@@ -165,8 +166,9 @@ class MediaRepository(
                     }
                     val group = stored.copy(
                         aliases = aliasesForGroup,
-                        searchDisplayTitle = bestMatchingAliasTitle(
-                            stored.displayTitle, aliasesForGroup.map { it.title }, query
+                        searchDisplayTitle = bestMatchingSearchTitle(
+                            stored.displayTitle, aliasesForGroup.map { it.title }, stored.id, query,
+                            findById && stored.id.equals(query.trim(), ignoreCase = true)
                         )
                     )
                     MediaListEntry.Group(

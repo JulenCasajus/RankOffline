@@ -10,6 +10,10 @@ data class SearchUiState(
     val findById: Boolean = false
 )
 
+/** ID search cannot affect an empty query, so keep its existing page and cache key. */
+internal fun SearchUiState.withIdSearchEnabled(enabled: Boolean): SearchUiState =
+    copy(findById = enabled && query.isNotBlank())
+
 /**
  * Offset pagination. A page's full size advances the offset even when rows repeat.
  * A complete catalog identity avoids collisions between packs and item/group entries.

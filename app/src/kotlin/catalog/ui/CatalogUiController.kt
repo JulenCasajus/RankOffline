@@ -75,7 +75,7 @@ internal class CatalogUiController(
                     val revision = catalogRevision * 13L + (revisions.ratings.value[id] ?: 0L)
                     val search = (searchByPack.value[id] ?: SearchUiState(
                         sortOrder = settings.catalogSortOrders[id] ?: CatalogSortOrder.POPULARITY))
-                        .copy(findById = settings.findById)
+                        .withIdSearchEnabled(settings.findById)
                     val searchKey = CatalogSessionCache.SearchKey(manifest, search, merge, catalogRevision)
                     if (session.findSearch(id, searchKey) == null) {
                         val entries = repository.search(manifest, search, merge, INITIAL_SEARCH_PAGE_SIZE, 0)
@@ -126,7 +126,8 @@ internal class CatalogUiController(
     /** Read the selected pack's valid page synchronously during the frame where scope changes. */
     fun cachedSearchPage(id: PackId): SearchPageState? {
         val manifest = packs.states.value[id]?.takeIf { it.available }?.manifest ?: return null
-        val state = (searchByPack.value[id] ?: SearchUiState()).copy(findById = preferences.state.value.findById)
+        val state = (searchByPack.value[id] ?: SearchUiState())
+            .withIdSearchEnabled(preferences.state.value.findById)
         val merge = preferences.state.value.mediaSettings[id]?.mergeEnabled == true && manifest.capabilities.merge
         val revision = revisions.catalog.value[id] ?: 0L
         return session.findSearch(id, CatalogSessionCache.SearchKey(manifest, state, merge, revision))?.page
@@ -153,11 +154,11 @@ internal class CatalogUiController(
         }
     }
     val activeSearchState: StateFlow<SearchUiState> = combine(
-        viewingScope, searchByPack, allSearch
-    ) { selected, packs, all -> when (selected) {
+        viewingScope, searchByPack, allSearch, preferences.state
+    ) { selected, packs, all, settings -> (when (selected) {
         ViewingScope.All -> all
         is ViewingScope.Pack -> packs[selected.packId] ?: SearchUiState()
-    } }.stateIn(scope, SharingStarted.Eagerly, SearchUiState())
+    }).withIdSearchEnabled(settings.findById) }.stateIn(scope, SharingStarted.Eagerly, SearchUiState())
     val activeRankingState: StateFlow<RankingUiState> = combine(
         viewingScope, rankingByPack, allRanking
     ) { selected, packs, all -> when (selected) {
@@ -208,7 +209,7 @@ internal class CatalogUiController(
             ViewingScope.All -> compatibleAllRatingCategories(manifests.map { it.packId },
                 settings.mediaSettings).mapTo(hashSetOf()) { it.id }
         }
-        Plan(selection, manifests, search.copy(findById = settings.findById), ranking.withValidRatingCategory(validCategories),
+        Plan(selection, manifests, search.withIdSearchEnabled(settings.findById), ranking.withValidRatingCategory(validCategories),
             manifests.associate { manifest ->
             manifest.packId to ((if (selection == ViewingScope.All)
                 settings.allViewSettings.mergeEnabled

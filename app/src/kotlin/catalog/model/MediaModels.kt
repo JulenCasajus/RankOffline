@@ -165,6 +165,13 @@ internal fun bestMatchingAliasTitle(
         )?.first
 }
 
+/** Treat an ID as a search-only alias; catalog aliases and identities remain unchanged. */
+internal fun bestMatchingSearchTitle(
+    canonicalTitle: String, aliases: List<String>, id: String,
+    query: String, findById: Boolean
+): String? = bestMatchingAliasTitle(
+    canonicalTitle, if (findById) aliases + id else aliases, query)
+
 private fun String.normalizedForAliasMatch(): String =
     Normalizer.normalize(this, Normalizer.Form.NFKC).lowercase(Locale.ROOT)
 

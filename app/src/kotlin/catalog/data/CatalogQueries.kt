@@ -118,8 +118,8 @@ internal object CatalogQueries {
             item.append(" AND (NOT EXISTS (SELECT 1 FROM media_group_member gm ")
             item.append("WHERE gm.pack_id=i.pack_id AND gm.media_id=i.id)")
             if (findById && search.trim().isNotEmpty()) {
-                item.append(" OR i.id = ? COLLATE NOCASE")
-                args += search.trim()
+                item.append(" OR i.id LIKE ? ESCAPE '\\' COLLATE NOCASE")
+                args += searchPattern(search.trim())
             }
             item.append(")")
         }
@@ -184,12 +184,15 @@ internal object CatalogQueries {
             "AND s.$idColumn=$alias.id AND s.category_id=? AND s.applicable=1)"
     }
 
+    private fun searchPattern(term: String): String =
+        "%${term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")}%"
+
     private fun applySearch(
         sql: StringBuilder, args: MutableList<Any>,
         query: String, findById: Boolean, memberOfGroup: Boolean
     ) {
         val term = query.trim().takeIf(String::isNotEmpty) ?: return
-        val pattern = "%${term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")}%"
+        val pattern = searchPattern(term)
         if (memberOfGroup) {
             sql.append(" AND (g.display_title LIKE ? ESCAPE '\\' COLLATE NOCASE OR EXISTS (")
             sql.append("SELECT 1 FROM media_group_alias a WHERE a.pack_id=g.pack_id AND a.group_id=g.id ")
@@ -202,10 +205,10 @@ internal object CatalogQueries {
             sql.append(" AND (i.title LIKE ? ESCAPE '\\' COLLATE NOCASE OR EXISTS (")
             sql.append("SELECT 1 FROM media_alias a WHERE a.pack_id=i.pack_id AND a.media_id=i.id ")
             sql.append("AND a.title LIKE ? ESCAPE '\\' COLLATE NOCASE)")
-            if (findById) sql.append(" OR i.id = ? COLLATE NOCASE")
+            if (findById) sql.append(" OR i.id LIKE ? ESCAPE '\\' COLLATE NOCASE")
             sql.append(")")
             repeat(2) { args += pattern }
-            if (findById) args += term
+            if (findById) args += pattern
         }
     }
 

@@ -214,11 +214,18 @@ class CatalogImporterInstrumentedTest {
         assertTrue(repository.search(manifest, id, mergeEnabled = true).isEmpty())
         assertEquals(listOf("mal:63824"), repository.search(manifest,
             id.copy(findById = true), mergeEnabled = false).map { it.id })
+        assertEquals("mal:63824", repository.search(manifest,
+            id.copy(findById = true), mergeEnabled = false).single().title)
+        assertEquals(listOf("mal:63824"), repository.search(manifest,
+            SearchUiState(query = "mal:638", findById = true), mergeEnabled = false).map { it.id })
         assertEquals(listOf("mal:63824"), repository.search(manifest,
             id.copy(findById = true), mergeEnabled = true).map { it.id })
         assertEquals(listOf("group:mal:63824:SERIES"), repository.search(manifest,
             SearchUiState(query = "group:mal:63824:SERIES", findById = true),
             mergeEnabled = true).map { it.id })
+        assertEquals("group:mal:63824:SERIES", repository.search(manifest,
+            SearchUiState(query = "group:mal:63824:SERIES", findById = true),
+            mergeEnabled = true).single().title)
         assertEquals(listOf("mal:63824"), repository.searchAllPage(listOf(manifest),
             mapOf(manifest.packId to id.copy(findById = true)),
             mapOf(manifest.packId to true), 20).entries.map { it.id })

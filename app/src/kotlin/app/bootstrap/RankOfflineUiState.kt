@@ -66,14 +66,17 @@ private fun validatePageScope(scope: ViewingScope?, entries: List<MediaListEntry
 }
 
 /** Recalculate the display title from the retained aliases while a new query is loading. */
-private fun MediaListEntry.withSearchTitle(query: String): MediaListEntry = when (this) {
+private fun MediaListEntry.withSearchTitle(query: String, findById: Boolean): MediaListEntry = when (this) {
     is MediaListEntry.Item -> {
-        val matching = bestMatchingAliasTitle(value.title, value.aliases.map { it.title }, query)
+        val matching = bestMatchingSearchTitle(value.title,
+            value.aliases.map { it.title }, value.id, query, findById)
         if (value.searchDisplayTitle == matching) this else
             copy(value = value.copy(searchDisplayTitle = matching))
     }
     is MediaListEntry.Group -> {
-        val matching = bestMatchingAliasTitle(value.displayTitle, value.aliases.map { it.title }, query)
+        val matching = bestMatchingSearchTitle(value.displayTitle,
+            value.aliases.map { it.title }, value.id, query,
+            findById && value.id.equals(query.trim(), ignoreCase = true))
         if (value.searchDisplayTitle == matching) this else
             copy(value = value.copy(searchDisplayTitle = matching))
     }
@@ -81,11 +84,13 @@ private fun MediaListEntry.withSearchTitle(query: String): MediaListEntry = when
 
 internal fun SearchPageState.visibleItemsFor(
     activeScope: ViewingScope,
-    activeQuery: String? = null
+    activeQuery: String? = null,
+    findById: Boolean = queryState?.findById == true
 ): List<MediaListEntry> {
     if (scope != activeScope || loadingInitial) return emptyList()
-    val visible = if (activeQuery != null && query != activeQuery) {
-        items.map { it.withSearchTitle(activeQuery) }
+    val visible = if (activeQuery != null &&
+        (query != activeQuery || (queryState?.findById ?: false) != findById)) {
+        items.map { it.withSearchTitle(activeQuery, findById) }
     } else items
     return visible
 }
