@@ -1,6 +1,5 @@
 package org.rankoffline.app
 
-import android.util.Log
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -74,8 +73,9 @@ internal class CatalogUiController(
                     val merge = settings.mediaSettings[id]?.mergeEnabled == true && manifest.capabilities.merge
                     val catalogRevision = revisions.catalog.value[id] ?: 0L
                     val revision = catalogRevision * 13L + (revisions.ratings.value[id] ?: 0L)
-                    val search = searchByPack.value[id] ?: SearchUiState(
-                        sortOrder = settings.catalogSortOrders[id] ?: CatalogSortOrder.POPULARITY)
+                    val search = (searchByPack.value[id] ?: SearchUiState(
+                        sortOrder = settings.catalogSortOrders[id] ?: CatalogSortOrder.POPULARITY))
+                        .copy(findById = settings.findById)
                     val searchKey = CatalogSessionCache.SearchKey(manifest, search, merge, catalogRevision)
                     if (session.findSearch(id, searchKey) == null) {
                         val entries = repository.search(manifest, search, merge, INITIAL_SEARCH_PAGE_SIZE, 0)
@@ -113,7 +113,7 @@ internal class CatalogUiController(
                     yield()
                 } catch (cancelled: CancellationException) { throw cancelled }
                 catch (failure: Exception) {
-                    Log.w("RankOfflineCatalog", "Recent pack preload failed: ${id.value}", failure)
+                    AppLog.w("RankOfflineCatalog", "Recent pack preload failed: ${id.value}", failure)
                 }
             }
         }
@@ -126,7 +126,7 @@ internal class CatalogUiController(
     /** Read the selected pack's valid page synchronously during the frame where scope changes. */
     fun cachedSearchPage(id: PackId): SearchPageState? {
         val manifest = packs.states.value[id]?.takeIf { it.available }?.manifest ?: return null
-        val state = searchByPack.value[id] ?: SearchUiState()
+        val state = (searchByPack.value[id] ?: SearchUiState()).copy(findById = preferences.state.value.findById)
         val merge = preferences.state.value.mediaSettings[id]?.mergeEnabled == true && manifest.capabilities.merge
         val revision = revisions.catalog.value[id] ?: 0L
         return session.findSearch(id, CatalogSessionCache.SearchKey(manifest, state, merge, revision))?.page
@@ -149,7 +149,7 @@ internal class CatalogUiController(
                 (packId to repository.filterOptions(manifest))
         } catch (cancelled: CancellationException) { throw cancelled }
         catch (failure: Exception) {
-            Log.e("RankOfflineCatalog", "Failed loading filter options", failure)
+            AppLog.e("RankOfflineCatalog", "Failed loading filter options", failure)
         }
     }
     val activeSearchState: StateFlow<SearchUiState> = combine(
@@ -208,7 +208,7 @@ internal class CatalogUiController(
             ViewingScope.All -> compatibleAllRatingCategories(manifests.map { it.packId },
                 settings.mediaSettings).mapTo(hashSetOf()) { it.id }
         }
-        Plan(selection, manifests, search, ranking.withValidRatingCategory(validCategories),
+        Plan(selection, manifests, search.copy(findById = settings.findById), ranking.withValidRatingCategory(validCategories),
             manifests.associate { manifest ->
             manifest.packId to ((if (selection == ViewingScope.All)
                 settings.allViewSettings.mergeEnabled
@@ -303,7 +303,7 @@ internal class CatalogUiController(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
-                Log.e("RankOfflineCatalog", "Search failed", failure)
+                AppLog.e("RankOfflineCatalog", "Search failed", failure)
                 val previous = (selected as? ViewingScope.Pack)?.let { id ->
                     session.search.value[id.packId]?.takeIf {
                         it.key.manifest == request.plan.manifests.singleOrNull() &&
@@ -336,7 +336,7 @@ internal class CatalogUiController(
                     current.merges, current.catalogRevision)
                 session.findAllSearch(key)?.page
                     ?: fetched?.takeIf { it.first == current }?.second
-                    ?: cachedAll?.takeIf { it.key.manifests == current.manifests &&
+                    ?: cachedAll?.takeIf { it.key.manifests == current.manifests && it.key.state == current.search &&
                         it.key.merges == current.merges &&
                         it.page.items.isNotEmpty() }?.page?.copy(hasMore = false)
                     ?: SearchPageState(scope = selected, mergedPacks = current.merges.filterValues { it }.keys,
@@ -351,7 +351,7 @@ internal class CatalogUiController(
                         current.merges[manifest.packId] == true, current.catalogRevision)
                     session.findSearch(manifest.packId, key)?.page
                         ?: fetched?.takeIf { it.first == current }?.second
-                        ?: cached[manifest.packId]?.takeIf { it.key.manifest == manifest &&
+                        ?: cached[manifest.packId]?.takeIf { it.key.manifest == manifest && it.key.state == current.search &&
                             it.key.merge == (current.merges[manifest.packId] == true) &&
                             it.page.items.isNotEmpty() }?.page?.copy(hasMore = false)
                         ?: SearchPageState(scope = selected, query = current.search.query,
@@ -441,7 +441,7 @@ internal class CatalogUiController(
                 }
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (failure: Exception) {
-                Log.e("RankOfflineCatalog", "Ranking failed", failure)
+                AppLog.e("RankOfflineCatalog", "Ranking failed", failure)
                 val previous = (selected as? ViewingScope.Pack)?.let { id ->
                     session.ranking.value[id.packId]?.takeIf {
                         it.key.manifest == current.manifests.singleOrNull() &&

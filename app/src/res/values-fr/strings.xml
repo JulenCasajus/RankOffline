@@ -50,6 +50,10 @@
   <string name='settings_about_title'>Informations</string>
   <string name='settings_about_description'>Informations, crédits et licences</string>
   <string name='settings_active_pack_title'>Paramètres du paquet</string>
+  <string name='settings_developer_title'>Paramètres développeur</string>
+  <string name='settings_developer_description'>Options de recherche avancées</string>
+  <string name='settings_find_by_id'>Rechercher par identifiant</string>
+  <string name='settings_find_by_id_description'>Rechercher aussi des éléments et des groupes par leur identifiant exact, par exemple mal:63824.</string>
   <string name='settings_active_pack_description'>Paramètres propres au paquet %1$s</string>
   <string name='settings_active_pack_screen_title'>Paramètres de %1$s</string>
   <string name='settings_donation_title'>Don</string>
@@ -307,4 +311,7 @@
   <string name="pack_updates_all">Tout mettre à jour</string>
   <string name="pack_updates_available">Mise à jour disponible : %1$s → %2$s</string>
   <string name="pack_updates_error">Échec de la mise à jour. Réessayez.</string>
+  <string name='settings_view_logs'>Voir les journaux</string>
+  <string name='settings_view_logs_description'>Activité récente et erreurs de l’application</string>
+  <string name='settings_logs_empty'>Aucun journal pour le moment.</string>
 </resources>

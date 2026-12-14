@@ -5,10 +5,22 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 
 internal fun PackManager.markUpdateFailed(id: PackId) {
-    updateFailures.add(id)
     synchronized(stateLock) {
+        val current = _states.value[id] ?: return
+        // A late terminal event cannot replace an active or already completed update.
+        if (current.progress != null || current.updateVersion == null || !current.installed) return
+        updateFailures.add(id)
+        _states.value = _states.value + (id to current.copy(updateFailed = true))
+    }
+}
+
+internal fun PackManager.clearUpdateFailure(id: PackId) {
+    synchronized(stateLock) {
+        updateFailures.remove(id)
         _states.value[id]?.let { current ->
-            _states.value = _states.value + (id to current.copy(updateFailed = true))
+            if (current.updateFailed) {
+                _states.value = _states.value + (id to current.copy(updateFailed = false))
+            }
         }
     }
 }

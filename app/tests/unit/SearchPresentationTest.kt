@@ -41,6 +41,22 @@ class SearchPresentationTest {
         assertFalse(groupSearch.contains("FROM media_alias"))
     }
 
+    @Test fun idLookupIsOptInAndPreservesCanonicalSearch() {
+        val manifest = TestFixtures.manifest(11, merge = true)
+        val off = CatalogQueries.catalog(manifest, SearchUiState(query = "mal:63824"), true, 200).sql
+        val on = CatalogQueries.catalog(manifest,
+            SearchUiState(query = "mal:63824", findById = true), true, 200).sql
+        assertFalse(off.contains("i.id = ? COLLATE NOCASE"))
+        assertFalse(off.contains("g.id = ? COLLATE NOCASE"))
+        assertTrue(on.contains("i.title LIKE ?"))
+        assertTrue(on.contains("FROM media_alias a"))
+        assertTrue(on.contains("g.display_title LIKE ?"))
+        assertTrue(on.contains("FROM media_group_alias a"))
+        assertTrue(on.contains("i.id = ? COLLATE NOCASE"))
+        assertTrue(on.contains("g.id = ? COLLATE NOCASE"))
+        assertTrue(on.contains("OR i.id = ? COLLATE NOCASE)"))
+    }
+
     @Test fun groupAliasIsVisibleOnlyDuringMatchingSearch() {
         val scope = ViewingScope.Pack(PackId(1))
         val group = MediaGroup(PackId(1), "group", "Canonical group", "relations",

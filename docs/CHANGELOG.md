@@ -3,6 +3,11 @@
 This file records user-visible changes. Development builds may contain additional fixes
 before a release is published.
 
+## 0.2.4 (in development)
+
+- Improved the content of the actual 5 available packs.
+- Fixed a brief false failure message during successful pack updates and improved retry status.
+
 ## 0.2.3
 
 - Search for groups by alternative titles, including supported translations. Matching titles appear directly in search results.

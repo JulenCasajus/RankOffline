@@ -31,7 +31,7 @@ internal object CatalogQueries {
         limit: Int,
         offset: Int = 0
     ): SupportSQLiteQuery = build(
-        manifest, state.query, state.filters, merge, limit, offset,
+        manifest, state.query, state.filters, state.findById, merge, limit, offset,
         ranking = null, categoryId = null,
         catalogSort = state.sortOrder
     )
@@ -81,7 +81,7 @@ internal object CatalogQueries {
         limit: Int,
         offset: Int = 0
     ): SupportSQLiteQuery = build(
-        manifest, "", state.filters, merge, limit, offset,
+        manifest, "", state.filters, false, merge, limit, offset,
         ranking = state, categoryId = state.ratingCategoryId,
         catalogSort = CatalogSortOrder.TITLE_ASC
     )
@@ -90,6 +90,7 @@ internal object CatalogQueries {
         manifest: PackManifest,
         search: String,
         filters: CatalogFilters,
+        findById: Boolean,
         merge: Boolean,
         limit: Int,
         offset: Int,
@@ -110,12 +111,17 @@ internal object CatalogQueries {
         item.append("0 AS has_explicit_score FROM media_item i ")
         item.append("LEFT JOIN media_rating r ON r.pack_id=i.pack_id AND r.media_id=i.id WHERE i.pack_id=?")
         args += manifest.packId.value
-        applySearch(item, args, search, memberOfGroup = false)
+        applySearch(item, args, search, findById, memberOfGroup = false)
         applyFilters(item, args, manifest, filters, "i", memberOfGroup = false)
         if (merged) {
             // All members (including shared members) are represented by their group entries.
-            item.append(" AND NOT EXISTS (SELECT 1 FROM media_group_member gm ")
+            item.append(" AND (NOT EXISTS (SELECT 1 FROM media_group_member gm ")
             item.append("WHERE gm.pack_id=i.pack_id AND gm.media_id=i.id)")
+            if (findById && search.trim().isNotEmpty()) {
+                item.append(" OR i.id = ? COLLATE NOCASE")
+                args += search.trim()
+            }
+            item.append(")")
         }
         var sql = item.toString()
         if (merged) {
@@ -149,7 +155,7 @@ internal object CatalogQueries {
                 "WHERE g.pack_id=?")
             args += manifest.packId.value
             args += manifest.packId.value
-            applySearch(group, args, search, memberOfGroup = true)
+            applySearch(group, args, search, findById, memberOfGroup = true)
             applyFilters(group, args, manifest, filters, "g", memberOfGroup = true)
             sql += " UNION ALL " + group.toString()
         }
@@ -180,20 +186,26 @@ internal object CatalogQueries {
 
     private fun applySearch(
         sql: StringBuilder, args: MutableList<Any>,
-        query: String, memberOfGroup: Boolean
+        query: String, findById: Boolean, memberOfGroup: Boolean
     ) {
         val term = query.trim().takeIf(String::isNotEmpty) ?: return
         val pattern = "%${term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")}%"
         if (memberOfGroup) {
             sql.append(" AND (g.display_title LIKE ? ESCAPE '\\' COLLATE NOCASE OR EXISTS (")
             sql.append("SELECT 1 FROM media_group_alias a WHERE a.pack_id=g.pack_id AND a.group_id=g.id ")
-            sql.append("AND a.title LIKE ? ESCAPE '\\' COLLATE NOCASE))")
+            sql.append("AND a.title LIKE ? ESCAPE '\\' COLLATE NOCASE)")
+            if (findById) sql.append(" OR g.id = ? COLLATE NOCASE")
+            sql.append(")")
             repeat(2) { args += pattern }
+            if (findById) args += term
         } else {
             sql.append(" AND (i.title LIKE ? ESCAPE '\\' COLLATE NOCASE OR EXISTS (")
             sql.append("SELECT 1 FROM media_alias a WHERE a.pack_id=i.pack_id AND a.media_id=i.id ")
-            sql.append("AND a.title LIKE ? ESCAPE '\\' COLLATE NOCASE))")
+            sql.append("AND a.title LIKE ? ESCAPE '\\' COLLATE NOCASE)")
+            if (findById) sql.append(" OR i.id = ? COLLATE NOCASE")
+            sql.append(")")
             repeat(2) { args += pattern }
+            if (findById) args += term
         }
     }
 

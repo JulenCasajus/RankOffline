@@ -54,7 +54,11 @@
   <string name='settings_data_description'>Import, export and backup</string>
   <string name='settings_about_title'>Information</string>
   <string name='settings_about_description'>App information, credits and licences</string>
-  <string name='settings_active_pack_title'>Package Settings</string>
+  <string name='settings_active_pack_title'>Package settings</string>
+  <string name='settings_developer_title'>Developer settings</string>
+  <string name='settings_developer_description'>Advanced search options</string>
+  <string name='settings_find_by_id'>Find by ID</string>
+  <string name='settings_find_by_id_description'>Also find items and groups by their exact ID, such as mal:63824.</string>
   <string name='settings_active_pack_description'>Unique settings for the %1$s package</string>
   <string name='settings_active_pack_screen_title'>%1$s settings</string>
   <string name='settings_donation_title'>Donation</string>
@@ -302,4 +306,7 @@
   <string name="pack_updates_all">Update all</string>
   <string name="pack_updates_available">Update available: %1$s → %2$s</string>
   <string name="pack_updates_error">Update failed. Try again.</string>
+  <string name='settings_view_logs'>View logs</string>
+  <string name='settings_view_logs_description'>Recent app activity and errors</string>
+  <string name='settings_logs_empty'>No app logs yet.</string>
 </resources>

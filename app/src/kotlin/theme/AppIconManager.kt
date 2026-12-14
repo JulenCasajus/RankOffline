@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.os.Build
-import android.util.Log
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 
@@ -122,7 +121,7 @@ internal class PackageManagerAppIconAliasController(context: Context) : AppIconA
                 applyStates(changes)
             } catch (rollbackFailure: Exception) {
                 originalFailure.addSuppressed(rollbackFailure)
-                Log.e(TAG, "Launcher alias rollback failed", rollbackFailure)
+                AppLog.e(TAG, "Launcher alias rollback failed", rollbackFailure)
             }
         } else {
             // One failed restoration must not prevent the remaining components being restored.
@@ -131,7 +130,7 @@ internal class PackageManagerAppIconAliasController(context: Context) : AppIconA
                     packageManager.setComponentEnabledSetting(component, state, PackageManager.DONT_KILL_APP)
                 } catch (rollbackFailure: Exception) {
                     originalFailure.addSuppressed(rollbackFailure)
-                    Log.e(TAG, "Unable to restore launcher alias $component", rollbackFailure)
+                    AppLog.e(TAG, "Unable to restore launcher alias $component", rollbackFailure)
                 }
             }
         }

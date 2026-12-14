@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.selection.*
 import androidx.compose.foundation.shape.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -198,7 +199,7 @@ internal fun SettingsHomeScreen(
     installedManifests: List<PackManifest>, activePackId: PackId?, allSelected: Boolean,
     onSelectPack: (PackId) -> Unit, onAll: () -> Unit, onManage: () -> Unit,
     onGeneral: () -> Unit, onActivePack: () -> Unit, onBackup: () -> Unit,
-    onAbout: () -> Unit, onDonation: () -> Unit
+    onDeveloper: () -> Unit, onAbout: () -> Unit, onDonation: () -> Unit
 ) {
     val bottomClearance = LocalFloatingNavigationClearance.current
     Column(
@@ -223,10 +224,34 @@ internal fun SettingsHomeScreen(
         }
         SettingsMenuItem(Icons.Default.Save, stringResource(R.string.settings_data_title),
             stringResource(R.string.settings_data_description), onBackup)
+        SettingsMenuItem(Icons.Default.Code, stringResource(R.string.settings_developer_title),
+            stringResource(R.string.settings_developer_description), onDeveloper)
         SettingsMenuItem(Icons.Default.Info, stringResource(R.string.settings_about_title),
             stringResource(R.string.settings_about_description), onAbout)
         SettingsMenuItem(Icons.Default.Favorite, stringResource(R.string.settings_donation_title),
             stringResource(R.string.settings_donation_description), onDonation)
+    }
+}
+
+@Composable
+internal fun DeveloperSettingsScreen(findById: Boolean, onFindByIdChange: (Boolean) -> Unit,
+                                     onViewLogs: () -> Unit, onBack: () -> Unit) {
+    SettingsSubscreen(stringResource(R.string.settings_developer_title), onBack) {
+        LazyColumn(
+            Modifier.fillMaxSize().background(Bg).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = floatingNavigationContentPadding(bottom = 16.dp)
+        ) {
+            item {
+                SettingsSwitchRow(stringResource(R.string.settings_find_by_id),
+                    stringResource(R.string.settings_find_by_id_description),
+                    findById, onFindByIdChange)
+            }
+            item {
+                SettingsMenuItem(Icons.AutoMirrored.Filled.ReceiptLong, stringResource(R.string.settings_view_logs),
+                    stringResource(R.string.settings_view_logs_description), onViewLogs)
+            }
+        }
     }
 }
 

@@ -1,7 +1,6 @@
 package org.rankoffline.app
 
 import android.content.Context
-import android.util.Log
 import androidx.work.CoroutineWorker
 import androidx.work.Data
 import androidx.work.WorkerParameters
@@ -29,12 +28,13 @@ class PackBackgroundWorker(
         val action = inputData.getString(PackWorkScheduler.KEY_ACTION)
             ?.let { text -> PackWorkAction.entries.firstOrNull { it.name == text } }
             ?: return@coroutineScope Result.failure(failureData("invalid_action"))
+        AppLog.i(TAG, "pack=${packId.value} action=$action attempt=${runAttemptCount + 1} started")
 
         // Application.onCreate must bind the runtime, including during a WorkManager cold start.
         val runtime = try {
             PackWorkerRuntimeProvider.resolve(applicationContext)
         } catch (exception: Exception) {
-            Log.e(TAG, "Cannot create pack worker runtime", exception)
+            AppLog.e(TAG, "Cannot create pack worker runtime", exception)
             null
         } ?: return@coroutineScope Result.failure(failureData("runtime_unavailable"))
 
@@ -50,7 +50,7 @@ class PackBackgroundWorker(
                 setForeground(notification.create(packId, action, packName()))
                 true
             } catch (denied: IllegalStateException) {
-                Log.w(TAG, "pack=${packId.value} action=$action foreground unavailable; continuing work", denied)
+                AppLog.w(TAG, "pack=${packId.value} action=$action foreground unavailable; continuing work", denied)
                 false
             }
             progressJob = launch {
@@ -75,7 +75,7 @@ class PackBackgroundWorker(
                                 setForeground(notification.create(packId, action, packName(), progress))
                             } catch (denied: IllegalStateException) {
                                 foregroundAvailable = false
-                                Log.w(TAG, "pack=${packId.value} action=$action foreground update unavailable", denied)
+                                AppLog.w(TAG, "pack=${packId.value} action=$action foreground update unavailable", denied)
                             }
                         }
                     }
@@ -91,7 +91,7 @@ class PackBackgroundWorker(
                     }
                     manager.downloadAndInstall(packId).also { result ->
                         if (result != PackOperationResult.INSTALLED) {
-                            Log.w(TAG, "pack=${packId.value} install result=$result attempt=$runAttemptCount")
+                            AppLog.w(TAG, "pack=${packId.value} install result=$result attempt=$runAttemptCount")
                         }
                     }.toWorkDisposition()
                 }
@@ -115,18 +115,20 @@ class PackBackgroundWorker(
 
             // The INSTALL -> INITIAL_COVERS dependency is enqueued atomically by WorkManager.
             // No second status file, no manual rescheduling, no remembered cancellation.
+            AppLog.i(TAG, "pack=${packId.value} action=$action disposition=$disposition")
             disposition.toResult()
         } catch (cancelled: CancellationException) {
+            AppLog.w(TAG, "pack=${packId.value} action=$action cancelled")
             throw cancelled
         } catch (exception: Exception) {
-            Log.e(TAG, "pack=${packId.value} action=$action attempt=$runAttemptCount", exception)
+            AppLog.e(TAG, "pack=${packId.value} action=$action attempt=$runAttemptCount", exception)
             retryOrFail("exception")
         } finally {
             withContext(NonCancellable) {
                 progressJob?.cancelAndJoin()
                 // Cheap state discovery only. Never scan storage in a Worker finally block.
                 runCatching { manager.refresh() }
-                    .onFailure { Log.w(TAG, "pack=${packId.value} refresh failed", it) }
+                    .onFailure { AppLog.w(TAG, "pack=${packId.value} refresh failed", it) }
             }
         }
     }

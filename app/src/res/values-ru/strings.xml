@@ -50,6 +50,10 @@
   <string name='settings_about_title'>Информация</string>
   <string name='settings_about_description'>Информация, благодарности и лицензии</string>
   <string name='settings_active_pack_title'>Настройки пакета</string>
+  <string name='settings_developer_title'>Настройки разработчика</string>
+  <string name='settings_developer_description'>Дополнительные параметры поиска</string>
+  <string name='settings_find_by_id'>Поиск по ID</string>
+  <string name='settings_find_by_id_description'>Искать элементы и группы также по точному ID, например mal:63824.</string>
   <string name='settings_active_pack_description'>Уникальные настройки пакета %1$s</string>
   <string name='settings_active_pack_screen_title'>Настройки %1$s</string>
   <string name='settings_donation_title'>Пожертвование</string>
@@ -300,4 +304,7 @@
   <string name="pack_updates_all">Обновить все</string>
   <string name="pack_updates_available">Доступно обновление: %1$s → %2$s</string>
   <string name="pack_updates_error">Не удалось обновить. Повторите попытку.</string>
+  <string name='settings_view_logs'>Просмотр журналов</string>
+  <string name='settings_view_logs_description'>Последние действия и ошибки приложения</string>
+  <string name='settings_logs_empty'>Журнал пока пуст.</string>
 </resources>

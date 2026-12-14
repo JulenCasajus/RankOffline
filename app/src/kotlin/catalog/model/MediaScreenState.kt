@@ -5,7 +5,9 @@ data class SearchUiState(
     val query: String = "",
     val sortOrder: CatalogSortOrder = CatalogSortOrder.POPULARITY,
     /** Selections are keyed by the filter IDs declared in the containing .pack. */
-    val filters: CatalogFilters = CatalogFilters()
+    val filters: CatalogFilters = CatalogFilters(),
+    /** Effective global developer preference; included in page cache identities. */
+    val findById: Boolean = false
 )
 
 /**

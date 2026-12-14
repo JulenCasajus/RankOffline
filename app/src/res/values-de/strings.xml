@@ -49,7 +49,11 @@
   <string name='settings_data_description'>Import, Export und Datensicherung</string>
   <string name='settings_about_title'>Informationen</string>
   <string name='settings_about_description'>App-Informationen, Danksagungen und Lizenzen</string>
-  <string name='settings_active_pack_title'>Paket-Einstellungen</string>
+  <string name='settings_active_pack_title'>Paketeinstellungen</string>
+  <string name='settings_developer_title'>Entwicklereinstellungen</string>
+  <string name='settings_developer_description'>Erweiterte Suchoptionen</string>
+  <string name='settings_find_by_id'>Nach ID suchen</string>
+  <string name='settings_find_by_id_description'>Elemente und Gruppen auch über ihre genaue ID suchen, zum Beispiel mal:63824.</string>
   <string name='settings_active_pack_description'>Individuelle Einstellungen für das Paket %1$s</string>
   <string name='settings_active_pack_screen_title'>%1$s-Einstellungen</string>
   <string name='settings_donation_title'>Spende</string>
@@ -307,4 +311,7 @@
   <string name="pack_updates_all">Alle aktualisieren</string>
   <string name="pack_updates_available">Update verfügbar: %1$s → %2$s</string>
   <string name="pack_updates_error">Aktualisierung fehlgeschlagen. Erneut versuchen.</string>
+  <string name='settings_view_logs'>Protokolle anzeigen</string>
+  <string name='settings_view_logs_description'>Letzte App-Aktivitäten und Fehler</string>
+  <string name='settings_logs_empty'>Noch keine App-Protokolle.</string>
 </resources>

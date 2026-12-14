@@ -50,6 +50,10 @@
   <string name='settings_about_title'>情報</string>
   <string name='settings_about_description'>アプリ情報、クレジット、ライセンス</string>
   <string name='settings_active_pack_title'>パッケージ設定</string>
+  <string name='settings_developer_title'>開発者向け設定</string>
+  <string name='settings_developer_description'>詳細な検索オプション</string>
+  <string name='settings_find_by_id'>IDで検索</string>
+  <string name='settings_find_by_id_description'>mal:63824 のような正確なIDでもアイテムやグループを検索します。</string>
   <string name='settings_active_pack_description'>%1$sパッケージ固有の設定</string>
   <string name='settings_active_pack_screen_title'>%1$sの設定</string>
   <string name='settings_donation_title'>寄付</string>
@@ -269,4 +273,7 @@
   <string name="pack_updates_all">すべて更新</string>
   <string name="pack_updates_available">更新あり: %1$s → %2$s</string>
   <string name="pack_updates_error">更新に失敗しました。もう一度お試しください。</string>
+  <string name='settings_view_logs'>ログを表示</string>
+  <string name='settings_view_logs_description'>アプリの最近の動作とエラー</string>
+  <string name='settings_logs_empty'>ログはまだありません。</string>
 </resources>

@@ -41,7 +41,8 @@ internal fun PackUpdateDialog(
         packManagementEntries(states, languageTag).associateBy { it.packId }
     }
     val allDone = targets.all { (id, version) ->
-        states[id]?.manifest?.version == version && states[id]?.status == PackRuntimeStatus.READY
+        states[id]?.manifest?.version == version && states[id]?.status == PackRuntimeStatus.READY &&
+            states[id]?.progress == null
     }
     WelcomeDialogBackground { availableHeight ->
         Column(Modifier.heightIn(max = availableHeight).testTag("pack_update_dialog")
@@ -74,6 +75,7 @@ internal fun PackUpdateDialog(
                                         state?.manifest?.version ?: "—", version),
                                         style = MaterialTheme.typography.bodySmall)
                                     Text(if (completed) stringResource(R.string.pack_updates_done)
+                                        else if (state?.progress != null) packStatusText(state)
                                         else if (state?.updateFailed == true)
                                             stringResource(R.string.pack_updates_error)
                                         else state?.let { packStatusText(it) }

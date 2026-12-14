@@ -4,7 +4,6 @@ import android.content.ContentProvider
 import android.content.ContentValues
 import android.database.Cursor
 import android.net.Uri
-import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 
@@ -18,7 +17,7 @@ class Legacy020MigrationProvider : ContentProvider() {
             runBlocking(Dispatchers.IO) { Legacy020Migration(app).run() }
         } catch (error: Exception) {
             // Leave the old database and marker intact. A later start can retry safely.
-            Log.e("RankOfflineMigration", "v0.2.0 import deferred; source preserved", error)
+            AppLog.e("RankOfflineMigration", "v0.2.0 import deferred; source preserved", error)
         }
         return true
     }

@@ -1,6 +1,5 @@
 package org.rankoffline.app
 
-import android.util.Log
 import android.os.SystemClock
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.ConcurrentHashMap
@@ -96,7 +95,7 @@ class CoverDownloadsManager(
                 require(raw.all { it.packId == packId }) { "Entries belong to different packs" }
                 val entries = raw.distinct()
                 val batch = repository.beginCoverBatch(packId, entries)
-                Log.i(TAG, "pack=${packId.value} phase=cover-prepared target=${entries.size} " +
+                AppLog.i(TAG, "pack=${packId.value} phase=cover-prepared target=${entries.size} " +
                     "elapsedMs=${SystemClock.elapsedRealtime() - startedAt}")
                 var flushAttempted = false
                 var flushSucceeded = false
@@ -119,7 +118,7 @@ class CoverDownloadsManager(
                             if (result == CoverDownloadResult.NotFound) {
                                 repository.states[key]?.value = CoverDownloadState.NOT_FOUND
                             }
-                            if (outcomes.isEmpty()) Log.i(TAG,
+                            if (outcomes.isEmpty()) AppLog.i(TAG,
                                 "pack=${packId.value} phase=first-cover-result " +
                                     "elapsedMs=${SystemClock.elapsedRealtime() - startedAt} result=$result")
                             outcomes[key] = result
@@ -138,7 +137,7 @@ class CoverDownloadsManager(
                         "Cover batch state changed during download"
                     }
                     flushSucceeded = true
-                    Log.i(TAG, "pack=${packId.value} phase=cover-committed " +
+                    AppLog.i(TAG, "pack=${packId.value} phase=cover-committed " +
                         "elapsedMs=${SystemClock.elapsedRealtime() - startedAt} updates=${batch.updates.size}")
                     coverProgressSnapshot(packId, CoverDownloadStatus.COMPLETED,
                         entries.size, outcomes, exhausted)
@@ -153,7 +152,7 @@ class CoverDownloadsManager(
                         withContext(NonCancellable) {
                             runCatching { repository.flushCoverBatch(batch) }
                                 .onSuccess { flushSucceeded = it }
-                                .onFailure { Log.w(TAG, "pack=${packId.value} partial cover flush failed", it) }
+                                .onFailure { AppLog.w(TAG, "pack=${packId.value} partial cover flush failed", it) }
                         }
                     }
                     if (!flushSucceeded) entries.forEach { key ->
@@ -167,7 +166,7 @@ class CoverDownloadsManager(
             publish(terminal(packId, CoverDownloadStatus.CANCELLED), onProgress)
             throw cancelled
         } catch (exception: Exception) {
-            Log.w(TAG, "pack=${packId.value} operation=batch-download failed=${exception.javaClass.simpleName}", exception)
+            AppLog.w(TAG, "pack=${packId.value} operation=batch-download failed=${exception.javaClass.simpleName}", exception)
             terminal(packId, CoverDownloadStatus.FAILED).also {
                 publish(it, onProgress)
                 runCatching { onBatchFinished(packId, it) }
@@ -197,7 +196,7 @@ class CoverDownloadsManager(
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (exception: Exception) {
-                        Log.w(TAG, "pack=${key.packId.value} entry=${key.id} cover-batch-download failed", exception)
+                        AppLog.w(TAG, "pack=${key.packId.value} entry=${key.id} cover-batch-download failed", exception)
                         CoverDownloadResult.TemporaryError
                     }
                     results.send(key to result)

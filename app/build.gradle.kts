@@ -28,8 +28,8 @@ android {
         applicationId = "org.rankoffline.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 12
-        versionName = "0.2.3"
+        versionCode = 13
+        versionName = "0.2.4"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "PACK_INDEX_URL", "\"\"")
@@ -60,7 +60,7 @@ android {
             buildConfigField(
                 "String",
                 "PACK_INDEX_URL",
-                "\"https://github.com/JulenCasajus/RankOffline/releases/download/v0.2.3-debug.1/pack-index.json\""
+                "\"https://github.com/JulenCasajus/RankOffline/releases/download/v0.2.4-debug.1/pack-index.json\""
             )
             buildConfigField(
                 "String",
@@ -73,7 +73,7 @@ android {
             isShrinkResources = true
             buildConfigField(
                 "String", "PACK_INDEX_URL",
-                "\"https://github.com/JulenCasajus/RankOffline/releases/download/v0.2.3/pack-index.json\""
+                "\"https://github.com/JulenCasajus/RankOffline/releases/download/v0.2.4/pack-index.json\""
             )
             buildConfigField(
                 "String", "PACK_ALLOWED_HOSTS",

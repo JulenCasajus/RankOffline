@@ -89,6 +89,25 @@ class CatalogSessionCacheTest {
         assertEquals(null, cache.findSearch(id, all))
     }
 
+    @Test fun findByIdToggleInvalidatesCachedSearchPages() {
+        val cache = CatalogSessionCache()
+        val manifest = TestFixtures.manifest(11)
+        val state = SearchUiState(query = "mal:63824")
+        val key = CatalogSessionCache.SearchKey(manifest, state, false, 0)
+        val allKey = CatalogSessionCache.AllSearchKey(listOf(manifest), state,
+            mapOf(manifest.packId to false), 0)
+        val page = SearchPageState(ViewingScope.Pack(manifest.packId), loadingInitial = false)
+        cache.putSearch(manifest.packId, CatalogSessionCache.SearchSnapshot(key, page,
+            SearchPageAccumulator()))
+        cache.putAllSearch(CatalogSessionCache.AllSearchSnapshot(allKey,
+            page.copy(scope = ViewingScope.All), AllCatalogCursor()))
+        assertSame(page, cache.findSearch(manifest.packId, key)?.page)
+        assertEquals(null, cache.findSearch(manifest.packId,
+            key.copy(state = state.copy(findById = true))))
+        assertEquals(null, cache.findAllSearch(
+            allKey.copy(state = state.copy(findById = true))))
+    }
+
     @Test fun mergeVariantsRemainAvailableUntilTheirQueryChanges() {
         val cache = CatalogSessionCache()
         val id = PackId(11)

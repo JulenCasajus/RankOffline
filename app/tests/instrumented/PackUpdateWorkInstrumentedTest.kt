@@ -13,7 +13,13 @@ import java.io.ByteArrayInputStream
 import java.io.File
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.json.JSONObject
@@ -69,8 +75,10 @@ class PackUpdateWorkInstrumentedTest {
         val sources = PackSourceRegistry().apply {
             replace(PackIndexParser.parse(index.toString(), TrustedHttpsHosts(setOf("example.com"))))
         }
+        val attempts = AtomicInteger()
         val manager = PackManager(File(root, "packs"), File(root, "cache"), sources,
             PackArchiveDownloader { _, destination, progress ->
+                if (attempts.incrementAndGet() == 1) return@PackArchiveDownloader PackOperationResult.NETWORK_ERROR
                 archive.copyTo(destination)
                 progress(destination.length())
                 PackOperationResult.INSTALLED
@@ -81,6 +89,13 @@ class PackUpdateWorkInstrumentedTest {
             override suspend fun prepare(packId: PackId, action: PackWorkAction) = Unit
             override suspend fun resumeInitialCoversIfNeeded(packId: PackId) = true
         } }
+        val showedFailure = AtomicBoolean(false)
+        val stateObserver = launch(start = CoroutineStart.UNDISPATCHED) {
+            manager.states.collect { if (it[id]?.updateFailed == true) showedFailure.set(true) }
+        }
+        val workObserver = launch(start = CoroutineStart.UNDISPATCHED) {
+            PackWorkScheduler.observePersistentWork(context, manager)
+        }
         try {
             val installed = manager.installer.install(PackInstallRequest(oldJson)) {
                 ByteArrayInputStream(oldRows)
@@ -91,11 +106,14 @@ class PackUpdateWorkInstrumentedTest {
                 8.1, "keep", "done", 1, "general"))
             manager.refresh()
             assertTrue(manager.states.value[id]?.canUpdate == true)
+            val work = WorkManager.getInstance(context)
+            val workName = PackWorkScheduler.uniqueName(id, PackWorkAction.UPDATE)
+            val existingIds = work.getWorkInfosForUniqueWork(workName).get().map { it.id }.toSet()
             PackWorkScheduler.enqueue(context, id, PackWorkAction.UPDATE)
-            withTimeout(60_000) {
+            withTimeout(120_000) {
                 while (true) {
-                    val infos = WorkManager.getInstance(context).getWorkInfosForUniqueWork(
-                        PackWorkScheduler.uniqueName(id, PackWorkAction.UPDATE)).get()
+                    val infos = work.getWorkInfosForUniqueWork(workName).get()
+                        .filterNot { it.id in existingIds }
                     if (infos.isNotEmpty() && infos.all { it.state.isFinished }) {
                         assertTrue("Update worker failed: $infos",
                             infos.all { it.state == WorkInfo.State.SUCCEEDED })
@@ -107,7 +125,12 @@ class PackUpdateWorkInstrumentedTest {
             assertEquals("New", database.mediaDao().item(id.value, "item:1")?.title)
             assertEquals("keep", database.mediaDao().rating(id.value, "item:1")?.notes)
             assertEquals("series-v4", readInstalledManifest(manager.installer.packDirectory(id))?.version)
+            assertEquals(2, attempts.get())
+            assertTrue("A retryable error appeared as a terminal failure", !showedFailure.get())
+            assertTrue(manager.states.value[id]?.updateFailed != true)
         } finally {
+            stateObserver.cancelAndJoin()
+            workObserver.cancelAndJoin()
             PackWorkScheduler.cancel(context, id)
             database.close()
             context.deleteDatabase(databaseName)

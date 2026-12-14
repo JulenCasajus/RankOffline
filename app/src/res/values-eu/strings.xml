@@ -50,6 +50,10 @@
   <string name='settings_about_title'>Informazioa</string>
   <string name='settings_about_description'>Aplikazioari, kredituei eta lizentziei buruzko informazioa</string>
   <string name='settings_active_pack_title'>Paketearen ezarpenak</string>
+  <string name='settings_developer_title'>Garatzailearen ezarpenak</string>
+  <string name='settings_developer_description'>Bilaketaren aukera aurreratuak</string>
+  <string name='settings_find_by_id'>Bilatu IDaren arabera</string>
+  <string name='settings_find_by_id_description'>Bilatu elementuak eta taldeak haien ID zehatzaren bidez ere, adibidez mal:63824.</string>
   <string name='settings_active_pack_description'>%1$s paketearen ezarpen esklusiboak</string>
   <string name='settings_active_pack_screen_title'>%1$s paketearen ezarpenak</string>
   <string name='settings_donation_title'>Dohaintza</string>
@@ -307,4 +311,7 @@
   <string name="pack_updates_all">Eguneratu guztiak</string>
   <string name="pack_updates_available">Eguneraketa eskuragarri: %1$s → %2$s</string>
   <string name="pack_updates_error">Eguneratzeak huts egin du. Saiatu berriro.</string>
+  <string name='settings_view_logs'>Ikusi erregistroak</string>
+  <string name='settings_view_logs_description'>Aplikazioaren azken jarduera eta erroreak</string>
+  <string name='settings_logs_empty'>Oraindik ez dago erregistrorik.</string>
 </resources>

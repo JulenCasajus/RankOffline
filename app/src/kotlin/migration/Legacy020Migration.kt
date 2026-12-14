@@ -1,7 +1,6 @@
 package org.rankoffline.app
 
 import android.content.Context
-import android.util.Log
 import androidx.datastore.preferences.core.stringPreferencesKey
 import java.io.File
 import kotlinx.coroutines.Dispatchers
@@ -23,7 +22,7 @@ internal class Legacy020Migration(private val context: Context) {
         RankOfflineDatabase.getInstance(context).personalDataDao().restore(data, replace = false)
         migrateRatingSettings()
         check(marker.edit().putBoolean("complete", true).commit()) { "Cannot record migration completion" }
-        Log.i("RankOfflineMigration", "v0.2.0 personal data imported: " +
+        AppLog.i("RankOfflineMigration", "v0.2.0 personal data imported: " +
             "${data.ratings.size} items, ${data.groupRatings.size} groups")
         true
     }

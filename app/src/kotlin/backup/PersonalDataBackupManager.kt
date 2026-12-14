@@ -2,7 +2,6 @@ package org.rankoffline.app
 
 import android.content.Context
 import android.net.Uri
-import android.util.Log
 import androidx.room.withTransaction
 import java.io.File
 import java.io.IOException
@@ -220,7 +219,7 @@ class PersonalDataBackupManager internal constructor(
             metadata.deleteMetadata(RESTORE_NAMESPACE, RESTORE_COMMIT_KEY)
         } catch (failure: Exception) {
             // Leave marker/journal when possible; recovery remains idempotent.
-            Log.w(TAG, "Restore committed but cleanup needs retry", failure)
+            AppLog.w(TAG, "Restore committed but cleanup needs retry", failure)
         }
     }
 

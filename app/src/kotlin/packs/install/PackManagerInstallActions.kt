@@ -1,6 +1,5 @@
 package org.rankoffline.app
 
-import android.util.Log
 import java.io.File
 import java.io.FilterInputStream
 import java.util.UUID
@@ -46,7 +45,7 @@ suspend fun PackManager.markQueued(packId: PackId) {
     if (installer.installedDirectory(packId) != null &&
         states.value[packId]?.updateVersion == null) return
     if (tracker.progress.value[packId] != null) return
-    if (states.value[packId]?.installed == true) updateFailures.remove(packId)
+    if (states.value[packId]?.installed == true) clearUpdateFailure(packId)
     tracker.set(packId, PackInstallProgress(PackInstallPhase.QUEUED,
         totalDownloadBytes = descriptor.archiveBytes))
     refresh()
@@ -88,7 +87,7 @@ private suspend fun PackManager.downloadAndApply(
     packId: PackId, update: Boolean
 ): PackOperationResult = packLock(packId).withLock {
     val descriptor = sources.descriptor(packId) ?: return@withLock PackOperationResult.NOT_FOUND
-    if (update) updateFailures.remove(packId)
+    if (update) clearUpdateFailure(packId)
     if (!isCompatiblePackVersion(descriptor.manifest.minRankOfflineVersion, currentAppVersion)) {
         return@withLock PackOperationResult.INVALID_PACK
     }
@@ -112,18 +111,15 @@ private suspend fun PackManager.downloadAndApply(
             }
         }
         if (outcome != PackOperationResult.INSTALLED) {
-            if (update) updateFailures.add(packId)
             runtime[packId] = previous
             return@withLock outcome
         }
         tracker.phase(packId, PackInstallPhase.VERIFYING)
         if (!PackArchiveReader.verifyArchiveDigest(archive, descriptor)) {
-            if (update) updateFailures.add(packId)
             runtime[packId] = previous
             return@withLock PackOperationResult.INVALID_PACK
         }
         val result = installVerified(packId, archive, descriptor.manifest, update)
-        if (update && result != PackOperationResult.INSTALLED) updateFailures.add(packId)
         runtime[packId] = if (result == PackOperationResult.INSTALLED) PackRuntimeStatus.READY
             else PackRuntimeStatus.ERROR
         result
@@ -131,8 +127,7 @@ private suspend fun PackManager.downloadAndApply(
         runtime[packId] = previous
         throw cancelled
     } catch (failure: Exception) {
-        if (update) updateFailures.add(packId)
-        Log.e("RankOfflinePack", "Download or installation failed: pack=${packId.value}", failure)
+        AppLog.e("RankOfflinePack", "Download or installation failed: pack=${packId.value}", failure)
         runtime[packId] = PackRuntimeStatus.ERROR
         PackOperationResult.STORAGE_ERROR
     } finally {
@@ -205,7 +200,7 @@ internal suspend fun PackManager.installVerified(
         }
         throw cancelled
     } catch (failure: Exception) {
-        Log.e("RankOfflinePack", "Archive installation failed: pack=${id.value}", failure)
+        AppLog.e("RankOfflinePack", "Archive installation failed: pack=${id.value}", failure)
         val invalidPack = failure is IllegalArgumentException || failure is SecurityException ||
             failure is java.util.zip.ZipException
         if (promoted && update) {

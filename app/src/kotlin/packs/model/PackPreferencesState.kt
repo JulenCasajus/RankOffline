@@ -57,6 +57,7 @@ data class AppSettingsState(
     val builtInPaletteOverrides: Map<AppThemePalette, CustomAppPalette> = emptyMap(),
     val hiddenBuiltInPalettes: Set<AppThemePalette> = emptySet(),
     val language: SupportedLanguage = SupportedLanguage.DEFAULT,
+    val findById: Boolean = false,
     val hasCompletedWelcome: Boolean = false,
     val hasCompletedOnboarding: Boolean = false,
     val lastSeenWhatsNewVersion: String? = null,

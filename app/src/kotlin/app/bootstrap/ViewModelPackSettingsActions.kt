@@ -11,6 +11,8 @@ fun RankOfflineViewModel.completeWhatsNew() = preferences.whatsNewComplete()
 
 fun RankOfflineViewModel.updateShowImages(value: Boolean) = preferences.showImages(value, viewingScope.value == ViewingScope.All)
 
+fun RankOfflineViewModel.updateFindById(value: Boolean) = preferences.findById(value)
+
 fun RankOfflineViewModel.updateTitlesOnPodium(value: Boolean) =
     preferences.titlesOnPodium(value, viewingScope.value == ViewingScope.All)
 

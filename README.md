@@ -103,8 +103,9 @@ Switch **Merge** on or off without changing the original catalog data. RankOffli
 
 Requirements: **Android Studio, a supported JDK, and Android SDK 37**. The app supports Android 8.0 (API 26) and newer.
 
+Pack generation and the optional Kotlin file limit check use local tooling under `scripts/`, which is not included in the public repository.
+
 ```bash
-./scripts/check-kotlin-limits.sh
 ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest
 ```
 

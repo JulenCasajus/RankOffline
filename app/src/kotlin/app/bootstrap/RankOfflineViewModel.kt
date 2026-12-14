@@ -1,7 +1,6 @@
 package org.rankoffline.app
 
 import android.app.Application
-import android.util.Log
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -85,7 +84,7 @@ class RankOfflineViewModel(application: Application) : AndroidViewModel(applicat
     }
 
     internal suspend fun reportError(failure: Throwable, resource: Int = R.string.error_initialize_local_data) {
-        Log.e("RankOfflineUI", "ViewModel operation failed", failure)
+        AppLog.e("RankOfflineUI", "ViewModel operation failed", failure)
         val userMessage = UserMessage.Text(resource)
         error.value = userMessage
         messageChannel.send(userMessage)

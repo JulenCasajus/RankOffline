@@ -13,6 +13,11 @@ suspend fun SettingsRepository.updateLanguage(value: SupportedLanguage) = lock.w
     localeController.apply(value)
 }
 
+suspend fun SettingsRepository.updateFindById(value: Boolean) = lock.withLock {
+    context.dataStore.edit { it[findByIdKey] = value }
+    _state.value = _state.value.copy(findById = value)
+}
+
 
 /** Only the initial rating mode is global; each pack owns its cover default. */
 suspend fun SettingsRepository.completeWelcome(elaborateRating: Boolean) = lock.withLock {

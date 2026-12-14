@@ -72,9 +72,14 @@ suspend fun PackManager.refresh() = refreshMutex.withLock {
                             currentAppVersion) && newerPackRevision(installedManifest, remote)
                     } == true
                 }?.let { available[id]?.manifest?.version },
-                updateFailed = id in updateFailures
+                updateFailed = false
             )
         }
-        synchronized(stateLock) { _states.value = next }
+        synchronized(stateLock) {
+            // A concurrent new attempt may have cleared the failure while this refresh ran.
+            _states.value = next.mapValues { (id, state) ->
+                state.copy(progress = tracker.progress.value[id], updateFailed = id in updateFailures)
+            }
+        }
     }
 }

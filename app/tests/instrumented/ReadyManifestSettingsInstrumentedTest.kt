@@ -20,6 +20,34 @@ import org.json.JSONObject
 /** Reproduces a READY state arriving before the settings manifest observer. */
 @RunWith(AndroidJUnit4::class)
 class ReadyManifestSettingsInstrumentedTest {
+    @Test fun findByIdDefaultsOffAndPersistsAcrossRestart() = runBlocking {
+        val app = ApplicationProvider.getApplicationContext<Context>()
+        val root = File(app.cacheDir, "developer-find-by-id-test")
+        root.deleteRecursively()
+        assertTrue(root.mkdirs())
+        val isolated = object : ContextWrapper(app) {
+            override fun getApplicationContext(): Context = this
+            override fun getFilesDir(): File = root
+        }
+        val iconController = object : AppIconAliasController {
+            override fun activate(icon: AppIcon, previousIcon: AppIcon) = Unit
+        }
+        try {
+            val first = SettingsRepository(isolated, iconController, AppLocaleController { })
+            first.loadInitialState()
+            assertFalse(first.state.value.findById)
+            first.updateFindById(true)
+            assertTrue(first.state.value.findById)
+            val reopened = SettingsRepository(isolated, iconController, AppLocaleController { })
+            reopened.loadInitialState()
+            assertTrue(reopened.state.value.findById)
+            reopened.updateFindById(false)
+            val disabled = SettingsRepository(isolated, iconController, AppLocaleController { })
+            disabled.loadInitialState()
+            assertFalse(disabled.state.value.findById)
+        } finally { root.deleteRecursively() }
+    }
+
     @Test fun welcomeUsesEachPackCoverDefaultAndKeepsPersonalChoice() = runBlocking {
         val app = ApplicationProvider.getApplicationContext<Context>()
         val root = File(app.cacheDir, "welcome-cover-defaults-test")

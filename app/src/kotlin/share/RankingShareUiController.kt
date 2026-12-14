@@ -2,7 +2,6 @@ package org.rankoffline.app
 
 import android.content.Context
 import android.net.Uri
-import android.util.Log
 import androidx.core.content.FileProvider
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -69,7 +68,7 @@ internal class RankingShareUiController(
                     loading = false)
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (failure: Exception) {
-                Log.e("RankOfflineShare", "Failed to prepare sharing", failure)
+                AppLog.e("RankOfflineShare", "Failed to prepare sharing", failure)
                 dataState.value = RankingShareData(selected, loading = false, failed = true)
                 onError(failure)
             }

@@ -1,6 +1,5 @@
 package org.rankoffline.app
 
-import android.util.Log
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -80,7 +79,7 @@ internal class RatingUiController(
                 if (editorState.value?.key == target.key) editorState.value = null
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (failure: Exception) {
-                Log.e("RankOfflineRating", "Rating $label failed", failure)
+                AppLog.e("RankOfflineRating", "Rating $label failed", failure)
                 onError(failure)
             }
         }

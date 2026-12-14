@@ -23,4 +23,6 @@ internal class PreferencesUiController(
         settings.updateRatingConfig(transform(current.ratingConfig))
         current.activePackId?.let(onPackChanged)
     }
+
+    internal fun findById(value: Boolean) = run { settings.updateFindById(value) }
 }

@@ -15,6 +15,8 @@ internal class PackProgressTracker(
     val aggregate: StateFlow<PackAggregateProgress?> = _aggregate.asStateFlow()
 
     fun set(packId: PackId, value: PackInstallProgress) = synchronized(monitor) {
+        if (_progress.value[packId]?.phase != value.phase)
+            AppLog.i("RankOfflinePack", "pack=${packId.value} phase=${value.phase}")
         _progress.value = _progress.value + (packId to value)
         publishAggregate()
         onChange(packId, value)
@@ -22,6 +24,8 @@ internal class PackProgressTracker(
 
     fun phase(packId: PackId, phase: PackInstallPhase) = synchronized(monitor) {
         val previous = _progress.value[packId] ?: PackInstallProgress(phase)
+        if (previous.phase != phase || packId !in _progress.value)
+            AppLog.i("RankOfflinePack", "pack=${packId.value} phase=$phase")
         _progress.value = _progress.value + (packId to previous.copy(phase = phase))
         publishAggregate()
         onChange(packId, _progress.value[packId])
@@ -48,6 +52,7 @@ internal class PackProgressTracker(
     }
 
     fun clear(packId: PackId) = synchronized(monitor) {
+        if (packId in _progress.value) AppLog.i("RankOfflinePack", "pack=${packId.value} progress cleared")
         _progress.value = _progress.value - packId
         publishAggregate()
         onChange(packId, null)

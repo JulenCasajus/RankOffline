@@ -2,7 +2,6 @@ package org.rankoffline.app
 
 import android.content.Context
 import android.net.Uri
-import android.util.Log
 import androidx.core.content.FileProvider
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -33,7 +32,7 @@ internal class PersonalBackupUiController(
             }
         }
         catch (cancelled: CancellationException) { throw cancelled }
-        catch (failure: Exception) { Log.e("RankOfflineBackup", "Backup operation failed", failure); onError(failure) }
+        catch (failure: Exception) { AppLog.e("RankOfflineBackup", "Backup operation failed", failure); onError(failure) }
     }
     fun export(uri: Uri, scope: ViewingScope) = run(PersonalDataTransferOperation.EXPORTING) {
         backup().export(uri, scope)

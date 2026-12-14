@@ -37,6 +37,10 @@ internal fun nextPackInstallSequence(context: Context): Long = synchronized(sequ
 
 internal fun packInstallSequenceTag(sequence: Long): String = SEQUENCE_TAG_PREFIX + sequence
 
+internal fun WorkInfo.packInstallSequence(): Long? = tags.firstNotNullOfOrNull { tag ->
+    tag.removePrefix(SEQUENCE_TAG_PREFIX).takeIf { tag.startsWith(SEQUENCE_TAG_PREFIX) }?.toLongOrNull()
+}
+
 /** Wait only for earlier archive transfers; their later local import may continue in parallel. */
 internal suspend fun awaitPersistentPackDownloadTurn(context: Context, sequence: Long) {
     require(sequence > 0L)
@@ -50,9 +54,7 @@ internal fun WorkInfo.blocksArchiveSequence(sequence: Long): Boolean {
     val phase = progress.getString("phase")
     if (phase != null && phase != PackInstallPhase.QUEUED.name &&
         phase != PackInstallPhase.DOWNLOADING.name) return false
-    val other = tags.firstNotNullOfOrNull { tag ->
-        tag.removePrefix(SEQUENCE_TAG_PREFIX).takeIf { tag.startsWith(SEQUENCE_TAG_PREFIX) }?.toLongOrNull()
-    } ?: return true
+    val other = packInstallSequence() ?: return true
     return other < sequence
 }
 

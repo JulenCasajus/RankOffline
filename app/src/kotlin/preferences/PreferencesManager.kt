@@ -40,6 +40,7 @@ class SettingsRepository internal constructor(
     internal val themeKey = stringPreferencesKey("theme_palette")
     internal val themeWorkspaceKey = stringPreferencesKey("custom_app_palettes")
     internal val languageKey = stringPreferencesKey("language_tag")
+    internal val findByIdKey = booleanPreferencesKey("developer_find_by_id")
     internal val welcomeKey = booleanPreferencesKey("has_completed_welcome")
     internal val onboardingKey = booleanPreferencesKey("has_completed_onboarding")
     internal val lastSeenWhatsNewVersionKey = stringPreferencesKey("last_seen_whats_new_version")

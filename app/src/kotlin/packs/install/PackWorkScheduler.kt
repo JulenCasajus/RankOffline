@@ -30,6 +30,7 @@ internal object PackWorkScheduler {
     private const val ACTION_TAG_PREFIX = "rankoffline-pack-action:"
 
     fun enqueue(context: Context, packId: PackId, action: PackWorkAction) {
+        AppLog.i("RankOfflinePackWork", "pack=${packId.value} action=$action enqueue requested")
         val work = WorkManager.getInstance(context)
         if (action == PackWorkAction.INSTALL) {
             val sequence = nextPackInstallSequence(context)
@@ -47,6 +48,7 @@ internal object PackWorkScheduler {
     }
 
     fun cancel(context: Context, packId: PackId) {
+        AppLog.i("RankOfflinePackWork", "pack=${packId.value} work cancelled")
         val manager = WorkManager.getInstance(context)
         PackWorkAction.entries.forEach { manager.cancelUniqueWork(uniqueName(packId, it)) }
     }
@@ -124,8 +126,22 @@ internal object PackWorkScheduler {
         }.mapNotNull(::packIdFromTags).toSet()
         val failed = installs.filter { it.id in newlyFailed }.mapNotNull(::packIdFromTags).toSet()
         manager.reconcileQueuedInstallStates(queued, failed)
-        infos.filter { it.id in newlyFailed && it.tags.contains(actionTag(PackWorkAction.UPDATE)) }
-            .mapNotNull(::packIdFromTags).forEach(manager::markUpdateFailed)
+        relevantFailedUpdates(infos, newlyFailed).forEach(manager::markUpdateFailed)
+    }
+
+    /** Only the newest attempt for a pack may report a terminal update failure. */
+    internal fun relevantFailedUpdates(infos: List<WorkInfo>, newlyFailed: Set<UUID>): Set<PackId> {
+        val updates = infos.filter { it.tags.contains(actionTag(PackWorkAction.UPDATE)) }
+        return updates.filter { it.id in newlyFailed &&
+            it.state in setOf(WorkInfo.State.FAILED, WorkInfo.State.CANCELLED) }
+            .mapNotNull { failed ->
+                val id = packIdFromTags(failed) ?: return@mapNotNull null
+                val sequence = failed.packInstallSequence() ?: 0L
+                id.takeUnless { candidate -> updates.any { other ->
+                    other.id != failed.id && packIdFromTags(other) == candidate &&
+                        (other.packInstallSequence() ?: 0L) > sequence
+                } }
+            }.toSet()
     }
 
     private fun packIdFromTags(info: WorkInfo): PackId? = info.tags

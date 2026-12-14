@@ -1,7 +1,6 @@
 package org.rankoffline.app
 
 import androidx.room.withTransaction
-import android.util.Log
 import java.io.File
 import java.security.MessageDigest
 import java.util.UUID
@@ -37,7 +36,9 @@ class CatalogImporter(
         installedDirectory: File
     ): CatalogImportResult = withContext(Dispatchers.IO) {
         validateInstalledManifest(manifest, installedDirectory)
-        database.withTransaction { importInsideTransaction(manifest, installedDirectory) }
+        val result = database.withTransaction { importInsideTransaction(manifest, installedDirectory) }
+        AppLog.i("RankOfflineCatalog", "pack=${manifest.packId.value} catalog=${result.javaClass.simpleName}")
+        result
     }
 
     /** Manifest identity is checked before the Room transaction begins. */
@@ -52,7 +53,7 @@ class CatalogImporter(
         val relationsStarted = System.nanoTime()
         val relations = CatalogRelationWriter(database, batchSize).sync(manifest, installedDirectory, fingerprint)
         timings.relationNanos = System.nanoTime() - relationsStarted
-        if (BuildConfig.DEBUG) Log.d("RankOfflineCatalog",
+        if (BuildConfig.DEBUG) AppLog.d("RankOfflineCatalog",
             "pack=${manifest.packId.value} operation=catalog-import totalMs=${elapsedMs(started)} " +
                 "parseMs=${timings.parseNanos / 1_000_000L} writeMs=${timings.writeNanos / 1_000_000L} " +
                 "itemSqlMs=${timings.itemSqlNanos / 1_000_000L} " +

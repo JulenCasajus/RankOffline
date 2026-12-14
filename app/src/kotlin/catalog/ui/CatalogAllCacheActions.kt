@@ -10,7 +10,8 @@ internal fun CatalogUiController.cachedAllSearchPage(): SearchPageState? {
     val revision = manifests.fold(0L) { token, manifest ->
         token * 31L + (revisions.catalog.value[manifest.packId] ?: 0L)
     }
-    val key = CatalogSessionCache.AllSearchKey(manifests, allSearch.value, merges, revision)
+    val key = CatalogSessionCache.AllSearchKey(manifests,
+        allSearch.value.copy(findById = settings.findById), merges, revision)
     return session.findAllSearch(key)?.page
 }
 

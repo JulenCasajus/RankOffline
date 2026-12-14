@@ -50,6 +50,10 @@
   <string name='settings_about_title'>Informazioni</string>
   <string name='settings_about_description'>Informazioni, riconoscimenti e licenze</string>
   <string name='settings_active_pack_title'>Impostazioni pacchetto</string>
+  <string name='settings_developer_title'>Impostazioni sviluppatore</string>
+  <string name='settings_developer_description'>Opzioni di ricerca avanzate</string>
+  <string name='settings_find_by_id'>Cerca per ID</string>
+  <string name='settings_find_by_id_description'>Cerca anche elementi e gruppi tramite il loro ID esatto, ad esempio mal:63824.</string>
   <string name='settings_active_pack_description'>Impostazioni uniche del pacchetto %1$s</string>
   <string name='settings_active_pack_screen_title'>Impostazioni di %1$s</string>
   <string name='settings_donation_title'>Donazione</string>
@@ -307,4 +311,7 @@
   <string name="pack_updates_all">Aggiorna tutti</string>
   <string name="pack_updates_available">Aggiornamento disponibile: %1$s → %2$s</string>
   <string name="pack_updates_error">Aggiornamento non riuscito. Riprova.</string>
+  <string name='settings_view_logs'>Visualizza registri</string>
+  <string name='settings_view_logs_description'>Attività recente ed errori dell’app</string>
+  <string name='settings_logs_empty'>Nessun registro disponibile.</string>
 </resources>

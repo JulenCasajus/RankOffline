@@ -16,6 +16,8 @@ plugins are declared in `app/build.gradle.kts`.
 
 ## Local checks
 
+The `scripts/` toolchain is kept locally and is not included in the public repository. Its commands below require that local toolchain; the Gradle command works from a public clone.
+
 ```bash
 ./scripts/check-kotlin-limits.sh
 python3 -m unittest discover -s scripts/tests -v

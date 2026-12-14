@@ -200,6 +200,35 @@ class CatalogImporterInstrumentedTest {
         }
     }
 
+    @Test fun findByIdSearchesExactItemsAndGroupsWithMergeAndAll() = runBlocking {
+        val manifest = installCatalog(listOf(
+            """{"id":"mal:63824","title":"Unrelated title","aliases":[{"title":"Alternate name"}]}""",
+            """{"id":"mal:2","title":"Another item"}"""
+        ), listOf(
+            """{"id":"group:mal:63824:SERIES","members":[{"mediaId":"mal:63824"},{"mediaId":"mal:2"}],"displayTitle":"Group title","groupType":"relations","representativeMediaId":"mal:63824"}"""
+        ))
+        CatalogImporter(database).importIfNeeded(manifest, root)
+        val repository = MediaRepository(database, RatingRepository(database))
+        val id = SearchUiState(query = "mal:63824")
+        assertTrue(repository.search(manifest, id, mergeEnabled = false).isEmpty())
+        assertTrue(repository.search(manifest, id, mergeEnabled = true).isEmpty())
+        assertEquals(listOf("mal:63824"), repository.search(manifest,
+            id.copy(findById = true), mergeEnabled = false).map { it.id })
+        assertEquals(listOf("mal:63824"), repository.search(manifest,
+            id.copy(findById = true), mergeEnabled = true).map { it.id })
+        assertEquals(listOf("group:mal:63824:SERIES"), repository.search(manifest,
+            SearchUiState(query = "group:mal:63824:SERIES", findById = true),
+            mergeEnabled = true).map { it.id })
+        assertEquals(listOf("mal:63824"), repository.searchAllPage(listOf(manifest),
+            mapOf(manifest.packId to id.copy(findById = true)),
+            mapOf(manifest.packId to true), 20).entries.map { it.id })
+        assertEquals(listOf("mal:63824"), repository.search(manifest,
+            SearchUiState(query = "MAL:63824", findById = true),
+            mergeEnabled = true).map { it.id })
+        assertEquals(listOf("mal:63824"), repository.search(manifest,
+            SearchUiState(query = "Alternate name"), mergeEnabled = false).map { it.id })
+    }
+
     @Test fun mergedGroupSubtitlesContainDistinctMemberValuesInManifestOrder() = runBlocking {
         val manifest = installCatalog(listOf(
             """{"id":"one","title":"One","attributes":{"genre":["drama","comedy"],"year":2020}}""",

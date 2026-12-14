@@ -1,7 +1,6 @@
 package org.rankoffline.app
 
 import android.content.Context
-import android.util.Log
 import java.io.File
 import androidx.room.withTransaction
 import kotlinx.coroutines.CancellationException
@@ -77,7 +76,7 @@ internal class PackUiController(
                 try { services.refreshAvailablePacks() }
                 catch (cancelled: CancellationException) { throw cancelled }
                 catch (failure: Exception) {
-                    Log.i("RankOfflinePack", "Update check unavailable; installed catalogs remain usable", failure)
+                    AppLog.i("RankOfflinePack", "Update check unavailable; installed catalogs remain usable", failure)
                 } finally { updateCheck.value = true }
             }
             // WorkManager survives process death; its terminal failures must also reach Compose.
@@ -85,12 +84,12 @@ internal class PackUiController(
                 try { PackWorkScheduler.observePersistentWork(context, services.packManager) }
                 catch (cancelled: CancellationException) { throw cancelled }
                 catch (failure: Exception) {
-                    Log.e("RankOfflineWork", "WorkManager observation failed", failure)
+                    AppLog.e("RankOfflineWork", "WorkManager observation failed", failure)
                     onError(failure)
                 }
             }
         } catch (cancelled: CancellationException) { throw cancelled }
-        catch (failure: Exception) { Log.e("RankOfflineStartup", "Initialization failed", failure); onError(failure) }
+        catch (failure: Exception) { AppLog.e("RankOfflineStartup", "Initialization failed", failure); onError(failure) }
         finally { bootstrapped.value = true }
     }
 

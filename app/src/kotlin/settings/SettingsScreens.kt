@@ -79,6 +79,7 @@ internal fun SettingsScreen(
             onGeneral = { destination = SettingsDestination.GENERAL },
             onActivePack = { destination = SettingsDestination.ACTIVE_PACK },
             onBackup = { destination = SettingsDestination.BACKUP },
+            onDeveloper = { destination = SettingsDestination.DEVELOPER },
             onAbout = { destination = SettingsDestination.ABOUT },
             onDonation = { destination = SettingsDestination.DONATION }
         )
@@ -148,6 +149,10 @@ internal fun SettingsScreen(
         SettingsDestination.COVERS -> if (packId != null) CoversSettingsRoute(packId, packName, viewModel, goBack)
         SettingsDestination.LANGUAGE -> LanguageSettingsScreen(
             settings.language, viewModel::updateLanguage, goBack)
+        SettingsDestination.DEVELOPER -> DeveloperSettingsScreen(
+            settings.findById, viewModel::updateFindById,
+            onViewLogs = { destination = SettingsDestination.LOGS }, onBack = goBack)
+        SettingsDestination.LOGS -> SettingsLogsScreen(goBack)
         SettingsDestination.RATING -> RatingSettingsScreen(
             settings.elaborateRatingEnabled, viewModel::updateElaborateRatingEnabled,
             settings.personalTasteEnabled, viewModel::updatePersonalTasteEnabled,

@@ -50,6 +50,10 @@
   <string name='settings_about_title'>信息</string>
   <string name='settings_about_description'>应用信息、致谢和许可</string>
   <string name='settings_active_pack_title'>内容包设置</string>
+  <string name='settings_developer_title'>开发者设置</string>
+  <string name='settings_developer_description'>高级搜索选项</string>
+  <string name='settings_find_by_id'>按 ID 搜索</string>
+  <string name='settings_find_by_id_description'>也可通过准确的 ID 搜索条目和分组，例如 mal:63824。</string>
   <string name='settings_active_pack_description'>%1$s内容包的专属设置</string>
   <string name='settings_active_pack_screen_title'>%1$s设置</string>
   <string name='settings_donation_title'>捐赠</string>
@@ -270,4 +274,7 @@
   <string name="pack_updates_all">全部更新</string>
   <string name="pack_updates_available">有可用更新：%1$s → %2$s</string>
   <string name="pack_updates_error">更新失败，请重试。</string>
+  <string name='settings_view_logs'>查看日志</string>
+  <string name='settings_view_logs_description'>应用最近的活动和错误</string>
+  <string name='settings_logs_empty'>暂无应用日志。</string>
 </resources>

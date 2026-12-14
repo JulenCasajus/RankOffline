@@ -1,6 +1,5 @@
 package org.rankoffline.app
 
-import android.util.Log
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -54,12 +53,12 @@ internal class CoverUiController(
                     mergeEnabled = settings?.mergeEnabled == true)
             }
             catch (cancelled: CancellationException) { throw cancelled }
-            catch (failure: Exception) { Log.e("RankOfflineCovers", "Batch failed", failure); onError(failure) }
+            catch (failure: Exception) { AppLog.e("RankOfflineCovers", "Batch failed", failure); onError(failure) }
             finally {
                 withContext(NonCancellable) {
                     runCatching { services.refreshPackStatistics(packId,
                         setOf(PackSummaryField.AVAILABLE_COVER_COUNT)) }
-                        .onFailure { Log.w("RankOfflineCovers", "Cover count refresh failed", it) }
+                        .onFailure { AppLog.w("RankOfflineCovers", "Cover count refresh failed", it) }
                 }
                 // An older cancelled batch must not erase a replacement job.
                 if (activeBatches[packId] === currentCoroutineContext().job) {

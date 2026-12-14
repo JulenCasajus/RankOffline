@@ -1,6 +1,5 @@
 package org.rankoffline.app
 
-import android.util.Log
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -19,7 +18,7 @@ suspend fun SettingsRepository.loadInitialState() = lock.withLock {
         if (actualIcon != selectedIcon) iconAliasController.activate(selectedIcon, actualIcon ?: AppIcon.DARK)
         selectedIcon
     } catch (exception: Exception) {
-        Log.w("RankOfflineIcon", "Unable to restore launcher icon", exception)
+        AppLog.w("RankOfflineIcon", "Unable to restore launcher icon", exception)
         actualIcon ?: AppIcon.DARK
     }
     val onboardingDone = prefs[onboardingKey] == true
@@ -44,6 +43,7 @@ suspend fun SettingsRepository.loadInitialState() = lock.withLock {
         builtInPaletteOverrides = themeWorkspace.builtInOverrides,
         hiddenBuiltInPalettes = themeWorkspace.hiddenBuiltIns,
         language = language,
+        findById = prefs[findByIdKey] == true,
         hasCompletedWelcome = welcomeDone,
         hasCompletedOnboarding = onboardingDone,
         lastSeenWhatsNewVersion = prefs[lastSeenWhatsNewVersionKey],
@@ -121,7 +121,7 @@ internal suspend fun SettingsRepository.loadPackLocked(id: PackId): Boolean {
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (exception: Exception) {
-            Log.w("RankOfflinePreferences", "Invalid local preferences for $id; original preserved", exception)
+            AppLog.w("RankOfflinePreferences", "Invalid local preferences for $id; original preserved", exception)
             initialPackPreferences(manifest)
         }
         val rating = manifest.rating?.let { original ->
@@ -130,7 +130,7 @@ internal suspend fun SettingsRepository.loadPackLocked(id: PackId): Boolean {
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (exception: Exception) {
-                Log.w("RankOfflineRating", "Invalid local rating file for $id; original preserved", exception)
+                AppLog.w("RankOfflineRating", "Invalid local rating file for $id; original preserved", exception)
                 original
             }
         }

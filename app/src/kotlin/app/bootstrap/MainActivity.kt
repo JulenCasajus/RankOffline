@@ -14,6 +14,7 @@ import java.net.URI
 class RankOfflineApplication : Application() {
     override fun onCreate() {
         super.onCreate()
+        AppLog.initialize(this)
         installDefaultShareBackgrounds()
         RankOfflineServices.configure(packServiceConfiguration())
     }

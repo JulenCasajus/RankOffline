@@ -49,7 +49,11 @@
   <string name='settings_data_description'>Importación, exportación y copia de seguridad</string>
   <string name='settings_about_title'>Información</string>
   <string name='settings_about_description'>Información, créditos y licencias</string>
-  <string name='settings_active_pack_title'>Ajustes de Paquete</string>
+  <string name='settings_active_pack_title'>Ajustes de paquete</string>
+  <string name='settings_developer_title'>Ajustes de desarrollador</string>
+  <string name='settings_developer_description'>Opciones avanzadas de búsqueda</string>
+  <string name='settings_find_by_id'>Buscar por ID</string>
+  <string name='settings_find_by_id_description'>Busca también elementos y grupos por su ID exacto, por ejemplo, mal:63824.</string>
   <string name='settings_active_pack_description'>Ajustes únicos del paquete %1$s</string>
   <string name='settings_active_pack_screen_title'>Ajustes de %1$s</string>
   <string name='settings_donation_title'>Donación</string>
@@ -308,4 +312,7 @@
   <string name="pack_updates_all">Actualizar todos</string>
   <string name="pack_updates_available">Actualización disponible: %1$s → %2$s</string>
   <string name="pack_updates_error">No se pudo actualizar. Inténtalo de nuevo.</string>
+  <string name='settings_view_logs'>Ver registros</string>
+  <string name='settings_view_logs_description'>Actividad reciente y errores de la aplicación</string>
+  <string name='settings_logs_empty'>Todavía no hay registros.</string>
 </resources>

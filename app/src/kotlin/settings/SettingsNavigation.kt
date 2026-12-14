@@ -4,7 +4,7 @@ package org.rankoffline.app
 internal enum class SettingsDestination {
     HOME, GENERAL, ACTIVE_PACK, DISPLAY, THEME, PACKS, BACKUP, RANKING_SHARE,
     COVERS, LANGUAGE, RATING, RATING_PROFILES, RATING_CATEGORIES,
-    ICON, ABOUT, DONATION
+    ICON, DEVELOPER, LOGS, ABOUT, DONATION
 }
 
 internal fun settingsParent(screen: SettingsDestination): SettingsDestination = when (screen) {
@@ -13,5 +13,6 @@ internal fun settingsParent(screen: SettingsDestination): SettingsDestination = 
     SettingsDestination.LANGUAGE -> SettingsDestination.GENERAL
     SettingsDestination.RANKING_SHARE -> SettingsDestination.PACKS
     SettingsDestination.RATING_PROFILES, SettingsDestination.RATING_CATEGORIES -> SettingsDestination.RATING
+    SettingsDestination.LOGS -> SettingsDestination.DEVELOPER
     else -> SettingsDestination.HOME
 }

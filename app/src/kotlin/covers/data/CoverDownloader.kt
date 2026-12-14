@@ -10,7 +10,6 @@ import java.net.URI
 import java.net.UnknownHostException
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.ConcurrentHashMap
-import android.util.Log
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -174,7 +173,7 @@ internal object CoverFailureDiagnostics {
         val key = "$safeHost:$cause"
         val count = counts.computeIfAbsent(key) { AtomicLong() }.incrementAndGet()
         if (count == 1L || count % 25L == 0L) {
-            Log.d("RankOfflineCover", "source=$safeHost failure=$cause count=$count")
+            AppLog.d("RankOfflineCover", "source=$safeHost failure=$cause count=$count")
         }
     }
 }
